@@ -1,0 +1,6 @@
+{
+  "name": "Adevis-NH",
+  "description": "Website acessível e inclusivo da Associação de Pessoas com Deficiência Visual de Novo Hamburgo (ADEVIS-NH) em conformidade com as diretrizes WCAG 2.1 e W3C.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

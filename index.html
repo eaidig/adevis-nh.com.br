@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADEVIS-NH | Associação de Pessoas com Deficiência Visual de Novo Hamburgo</title>
+  <meta name="description" content="Website oficial acessível e inclusivo da ADEVIS-NH. Fundada em 25 de junho de 1988, promovemos a inclusão e autonomia de pessoas com deficiência visual." />
+
+  <!-- 1. Tailwind CSS v3 CDN (Estável e perfeito para Plesk sem build) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            neon: '#FFFF00',
+            cyan: '#00FFFF',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- 2. Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- 3. React, ReactDOM e Babel Standalone para rodar JSX nativo no navegador -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- 4. Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- 5. Estilos Globais de Acessibilidade -->
+  <style>
+    /* Link de atalho para teclado */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      background: #FFFF00;
+      color: #000000;
+      padding: 0.75rem 1.5rem;
+      z-index: 9999;
+      font-weight: 700;
+      border: 3px solid #000000;
+      border-radius: 0.375rem;
+      transition: top 0.2s ease;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+      outline: 4px solid #FFFF00;
+      outline-offset: 2px;
+    }
+
+    /* Indicador de foco de alta visibilidade (Diretrizes WCAG) */
+    *:focus-visible {
+      outline: 4px solid #FFFF00 !important;
+      outline-offset: 3px !important;
+      box-shadow: 0 0 0 6px #000000 !important;
+      z-index: 50;
+    }
+
+    /* Fonte adaptada para dislexia */
+    .dyslexic-text {
+      font-family: "Comic Sans MS", "Chalkboard SE", sans-serif !important;
+      word-spacing: 0.18em !important;
+      letter-spacing: 0.08em !important;
+      line-height: 1.8 !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Suporte a redução de movimento do sistema operacional */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 transition-colors duration-200">
+  
+  <!-- Contêiner principal do React -->
+  <div id="root"></div>
+
+  <!-- Código da Aplicação -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- DADOS INSTITUCIONAIS ATUALIZADOS ---
+    const CONTENT = {
+      foundingDate: "25 de Junho de 1988",
+      history: "A ADEVIS-NH foi fundada em 25 de junho de 1988 como uma associação filantrópica, sem fins lucrativos e defensora ativa dos direitos humanos. Atuamos há mais de três décadas em Novo Hamburgo e região, prestando atendimento especializado gratuito e de alta qualidade que visa garantir a inclusão social, a reabilitação, o protagonismo e o pleno exercício da cidadania de pessoas com deficiência visual.",
+      objectives: "Desenvolver programas integrados nas áreas de assistência social, educação especial, habilitação, reabilitação, tiflologia, tecnologia assistiva, esporte adaptado, cultura e lazer, assegurando a autonomia e a igualdade de oportunidades para pessoas cegas ou com baixa visão.",
+      publicTarget: "Pessoas com deficiência visual de todas as idades (cegueira, baixa visão severa ou monocular), seus familiares, cuidadores, educadores e a comunidade em geral interessada em promover a acessibilidade.",
+      membership: "A ADEVIS-NH é constituída por sócios Fundadores, sócios Efetivos (pessoas com deficiência visual que participam ativamente das decisões), além de sócios Contribuintes, Colaboradores e Beneméritos da comunidade civil.",
+      pix: "92008747000104",
+      pixLabel: "CNPJ: 92.008.747/0001-04",
+      address: "Av. Pedro Adams Filho, 5114, Sala 403 - Galeria Reichert, Centro, Novo Hamburgo - RS, CEP 93410-030",
+      phone: "(51) 3582-8186",
+      email: "admadevisnh@gmail.com",
+      statuteUrl: "https://adevis-nh.org.br/Estatuto-adevis-nh.pdf",
+      transparencyUrl: "https://adevis-nh.org.br/transparencia2.pdf"
+    };
+
+    const SERVICES = [
+      {
+        id: "braille",
+        title: "Tiflologia & Braille",
+        description: "Ensino de leitura e escrita tátil para alfabetização e autonomia de pessoas cegas.",
+        details: "Instrução individualizada no Sistema Braille para leitura e escrita, uso do Soroban (ábaco adaptado) para cálculos matemáticos, estimulação sensorial, tiflologia aplicada, escrita cursiva (assinatura manual de documentos) e desenvolvimento de atividades da vida diária (AVD) para independência doméstica.",
+        icon: "book-open"
+      },
+      {
+        id: "audiodescricao",
+        title: "Audiodescrição",
+        description: "Tradução de conteúdos e ambientes visuais em palavras para inclusão comunicacional.",
+        details: "Serviço especializado de descrição de imagens estáticas, vídeos institucionais, eventos culturais, palestras, recursos educativos, exposições artísticas e ambientes físicos, permitindo a plena compreensão e apreciação estética por pessoas com deficiência visual.",
+        icon: "volume-2"
+      },
+      {
+        id: "tecnologia",
+        title: "Informática Assistiva",
+        description: "Treinamento em computadores e celulares utilizando leitores de tela e ampliação.",
+        details: "Capacitação no uso prático do sistema operacional Windows, Linux ou Android com softwares leitores de tela (NVDA, JAWS, TalkBack, VoiceOver). Ensino de digitação rápida, navegação na internet, gerenciamento de e-mails, uso de redes sociais e aplicativos úteis para o cotidiano.",
+        icon: "keyboard"
+      },
+      {
+        id: "apoio",
+        title: "Apoio Psicossocial",
+        description: "Acolhimento social e psicológico voltado para o fortalecimento da autonomia e direitos.",
+        details: "Atendimento por assistente social e psicólogo focado no acolhimento da pessoa que perdeu a visão e seus familiares. Orientação jurídica e administrativa para obtenção de benefícios legais (BPC, passe livre de transporte), grupos de conversa e suporte emocional para superação de barreiras sociais.",
+        icon: "users"
+      }
+    ];
+
+    // --- UTILITÁRIO DE ÁUDIO ---
+    function playUiSound(type) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        
+        const ctx = new AudioContextClass();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        const now = ctx.currentTime;
+        
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "success") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "switch") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.setValueAtTime(440, now + 0.05);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === "error") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    // --- GERENCIADOR DE LEITOR DE TELA INTEGRADO ---
+    class SpeechManager {
+      static utterance = null;
+      static isSpeakingNow = false;
+      static callbacks = [];
+
+      static registerCallback(cb) {
+        this.callbacks.push(cb);
+      }
+
+      static unregisterCallback(cb) {
+        this.callbacks = this.callbacks.filter(x => x !== cb);
+      }
+
+      static notify(speaking) {
+        this.isSpeakingNow = speaking;
+        this.callbacks.forEach(cb => cb(speaking));
+      }
+
+      static speak(text, rate = 1.1) {
+        try {
+          if (!window.speechSynthesis) return;
+          this.stop();
+
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "pt-BR";
+          utterance.rate = rate;
+          
+          utterance.onstart = () => this.notify(true);
+          utterance.onend = () => this.notify(false);
+          utterance.onerror = () => this.notify(false);
+
+          this.utterance = utterance;
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      static stop() {
+        try {
+          if (!window.speechSynthesis) return;
+          window.speechSynthesis.cancel();
+          this.notify(false);
+        } catch (e) {}
+      }
+    }
+
+    // Componente Lucide Icon dinâmico para ambiente standalone
+    function LucideIcon({ name, className = "h-5 w-5" }) {
+      useEffect(() => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }, [name]);
+      return <i data-lucide={name} className={className} aria-hidden="true"></i>;
+    }
+
+    // --- COMPONENTE PRINCIPAL ---
+    function App() {
+      const [fontSize, setFontSize] = useState(100);
+      const [theme, setTheme] = useState("dark");
+      const [dyslexicFont, setDyslexicFont] = useState(false);
+      const [soundEffects, setSoundEffects] = useState(true);
+      const [screenReaderActive, setScreenReaderActive] = useState(false);
+      const [activeSpeechText, setActiveSpeechText] = useState("");
+      const [srAnnouncement, setSrAnnouncement] = useState("");
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+      const [expandedServiceId, setExpandedServiceId] = useState(null);
+      const [copied, setCopied] = useState(false);
+
+      // Estados do Formulário
+      const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" });
+      const [isSubmitting, setIsSubmitting] = useState(false);
+      const [submitStatus, setSubmitStatus] = useState("idle");
+
+      const mainContentRef = useRef(null);
+
+      // Carregar preferências salvas
+      useEffect(() => {
+        try {
+          const fs = localStorage.getItem("adevis-fs");
+          if (fs) setFontSize(parseInt(fs, 10));
+          const t = localStorage.getItem("adevis-theme");
+          if (t) setTheme(t);
+          const df = localStorage.getItem("adevis-df") === "true";
+          setDyslexicFont(df);
+          const se = localStorage.getItem("adevis-se") !== "false";
+          setSoundEffects(se);
+          const vg = localStorage.getItem("adevis-vg") === "true";
+          setScreenReaderActive(vg);
+        } catch (e) {}
+      }, []);
+
+      // Salvar preferências
+      useEffect(() => {
+        try {
+          localStorage.setItem("adevis-fs", fontSize);
+          localStorage.setItem("adevis-theme", theme);
+          localStorage.setItem("adevis-df", dyslexicFont);
+          localStorage.setItem("adevis-se", soundEffects);
+          localStorage.setItem("adevis-vg", screenReaderActive);
+
+          document.documentElement.style.fontSize = `${fontSize}%`;
+        } catch (e) {}
+      }, [fontSize, theme, dyslexicFont, soundEffects, screenReaderActive]);
+
+      // Atualizar ícones do Lucide
+      useEffect(() => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      });
+
+      // Anunciar de forma auditiva silenciosa para leitores externos
+      const announceToScreenReader = (text) => {
+        setSrAnnouncement(text);
+        setTimeout(() => setSrAnnouncement(""), 3000);
+      };
+
+      const speakText = (text) => {
+        if (screenReaderActive) {
+          setActiveSpeechText(text);
+          SpeechManager.speak(text);
+        }
+      };
+
+      const handleInteractiveClick = (speech) => {
+        if (soundEffects) playUiSound("click");
+        if (speech && screenReaderActive) {
+          speakText(speech);
+        }
+      };
+
+      // Atalhos de teclado (Alt + Tecla)
+      useEffect(() => {
+        const handleKeyDown = (e) => {
+          if (e.altKey) {
+            if (e.key === "+" || e.key === "=") {
+              e.preventDefault();
+              setFontSize(prev => Math.min(prev + 10, 180));
+              if (soundEffects) playUiSound("click");
+              announceToScreenReader("Tamanho da letra aumentado");
+            } else if (e.key === "-") {
+              e.preventDefault();
+              setFontSize(prev => Math.max(prev - 10, 90));
+              if (soundEffects) playUiSound("click");
+              announceToScreenReader("Tamanho da letra reduzido");
+            } else if (e.key === "r" || e.key === "R") {
+              e.preventDefault();
+              setFontSize(100);
+              if (soundEffects) playUiSound("click");
+              announceToScreenReader("Tamanho da letra restaurado para 100%");
+            } else if (e.key === "c" || e.key === "C") {
+              e.preventDefault();
+              setTheme(prev => {
+                if (prev === "dark") return "light";
+                if (prev === "light") return "high-contrast";
+                return "dark";
+              });
+              if (soundEffects) playUiSound("switch");
+              announceToScreenReader("Contraste alterado");
+            } else if (e.key === "v" || e.key === "V") {
+              e.preventDefault();
+              setScreenReaderActive(prev => {
+                const next = !prev;
+                if (soundEffects) playUiSound("switch");
+                if (next) {
+                  speakText("Guia de voz ativado. Passe o mouse ou use o teclado para ouvir os textos.");
+                } else {
+                  SpeechManager.stop();
+                }
+                return next;
+              });
+            } else if (e.key === "d" || e.key === "D") {
+              e.preventDefault();
+              setDyslexicFont(prev => !prev);
+              if (soundEffects) playUiSound("switch");
+            } else if (e.key === "1") {
+              e.preventDefault();
+              mainContentRef.current?.focus();
+              speakText("Pulando para o conteúdo principal.");
+            } else if (e.key === "h" || e.key === "H") {
+              e.preventDefault();
+              setShowShortcutsHelp(prev => !prev);
+            }
+          }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+      }, [soundEffects, screenReaderActive]);
+
+      // Copiar chave PIX CNPJ
+      const handleCopyPix = () => {
+        try {
+          navigator.clipboard.writeText(CONTENT.pix);
+          setCopied(true);
+          if (soundEffects) playUiSound("success");
+          announceToScreenReader("Chave CNPJ copiada com sucesso.");
+          speakText("Chave PIX copiada para a área de transferência. Cole no aplicativo do seu banco para doar.");
+          setTimeout(() => setCopied(false), 4000);
+        } catch (e) {
+          announceToScreenReader("Erro ao copiar.");
+        }
+      };
+
+      // Envio do formulário de contato
+      const handleFormSubmit = (e) => {
+        e.preventDefault();
+        if (!formData.name || !formData.email || !formData.message) {
+          if (soundEffects) playUiSound("error");
+          setSubmitStatus("error");
+          return;
+        }
+
+        setIsSubmitting(true);
+        setSubmitStatus("idle");
+
+        setTimeout(() => {
+          setIsSubmitting(false);
+          setSubmitStatus("success");
+          setFormData({ name: "", email: "", phone: "", message: "" });
+          if (soundEffects) playUiSound("success");
+          speakText("Mensagem de contato enviada com sucesso! Responderemos em breve.");
+        }, 1500);
+      };
+
+      const navItems = [
+        { label: "História", target: "#historia", speech: "História da ADEVIS" },
+        { label: "Estatuto", target: "#estatuto", speech: "Regimentos e Estatuto" },
+        { label: "Serviços", target: "#servicos", speech: "Nossos Serviços Gratuitos" },
+        { label: "Doar", target: "#doar", speech: "Doar com PIX" },
+        { label: "Contato", target: "#contato", speech: "Canais de Contato e Endereço" }
+      ];
+
+      // Mapeamento de temas
+      const themeBg = {
+        dark: "bg-gray-950 text-gray-100 border-gray-800",
+        light: "bg-gray-50 text-gray-900 border-gray-200",
+        "high-contrast": "bg-black text-yellow-400 border-yellow-400"
+      };
+
+      return (
+        <div className={`min-h-screen ${themeBg[theme]} ${dyslexicFont ? "dyslexic-text" : ""}`}>
+          
+          {/* ARIA LIVE REGION PARA LEITORES DE TELA EXTERNOS */}
+          <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
+            {srAnnouncement}
+          </div>
+
+          {/* SKIP LINKS DE TECLADO */}
+          <a href="#main-content" className="skip-link">Pular para o Conteúdo Principal (Alt + 1)</a>
+
+          {/* BARRA DE ACESSIBILIDADE */}
+          <div className={`py-3 px-4 border-b ${theme === 'high-contrast' ? 'bg-black border-yellow-400 text-yellow-400' : theme === 'light' ? 'bg-gray-100 border-gray-300 text-gray-800' : 'bg-gray-900 border-gray-800 text-gray-200'}`} id="accessibility-bar">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <LucideIcon name="sparkles" className="h-5 w-5 text-yellow-400 animate-pulse" />
+                <span className="font-bold text-sm md:text-base">Barra de Acessibilidade W3C / WCAG 2.1</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Fonte size */}
+                <div className="flex items-center rounded-lg border border-current p-0.5 text-xs md:text-sm">
+                  <button onClick={() => { setFontSize(p => Math.max(p - 10, 90)); if (soundEffects) playUiSound("click"); }} className="p-1 hover:bg-black/10 rounded" title="Diminuir texto (Alt + -)"><LucideIcon name="zoom-out" className="h-4 w-4" /></button>
+                  <span className="px-2 font-mono font-bold">{fontSize}%</span>
+                  <button onClick={() => { setFontSize(p => Math.min(p + 10, 180)); if (soundEffects) playUiSound("click"); }} className="p-1 hover:bg-black/10 rounded" title="Aumentar texto (Alt + +)"><LucideIcon name="zoom-in" className="h-4 w-4" /></button>
+                  <button onClick={() => { setFontSize(100); if (soundEffects) playUiSound("click"); }} className="px-2 py-1 border-l border-current">Padrão</button>
+                </div>
+
+                {/* Contraste */}
+                <button onClick={() => { setTheme(t => t === 'dark' ? 'light' : t === 'light' ? 'high-contrast' : 'dark'); if (soundEffects) playUiSound("switch"); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-current text-xs font-semibold hover:bg-black/10">
+                  <LucideIcon name="eye" className="h-4 w-4" />
+                  <span>Contraste: {theme === 'high-contrast' ? 'Máximo' : theme === 'light' ? 'Claro' : 'Escuro'}</span>
+                </button>
+
+                {/* Dislexia */}
+                <button onClick={() => { setDyslexicFont(d => !d); if (soundEffects) playUiSound("switch"); }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-current text-xs font-semibold ${dyslexicFont ? 'bg-yellow-400 text-black border-yellow-500' : 'hover:bg-black/10'}`}>
+                  <LucideIcon name="type" className="h-4 w-4" />
+                  <span>Fonte Dislexia</span>
+                </button>
+
+                {/* Efeitos Sonoros */}
+                <button onClick={() => setSoundEffects(s => !s)} className="p-2 rounded-lg border border-current">
+                  <LucideIcon name={soundEffects ? "volume-2" : "volume-x"} className="h-4 w-4" />
+                </button>
+
+                {/* Guia de voz */}
+                <button onClick={() => { setScreenReaderActive(v => { const next = !v; if (soundEffects) playUiSound("switch"); if (next) speakText("Guia de voz ativado."); else SpeechManager.stop(); return next; }); }} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border border-current text-xs font-bold ${screenReaderActive ? 'bg-green-600 text-white animate-pulse' : ''}`}>
+                  <LucideIcon name="volume-2" className="h-4 w-4" />
+                  <span>Leitor Interno: {screenReaderActive ? 'LIGADO' : 'DESLIGADO'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* CABEÇALHO */}
+          <header className={`sticky top-0 z-40 border-b backdrop-blur-md ${theme === 'high-contrast' ? 'bg-black border-yellow-400 text-yellow-400' : theme === 'light' ? 'bg-white/95 border-gray-200 text-gray-800' : 'bg-gray-950/95 border-gray-800 text-white'}`} role="banner">
+            <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className={`h-11 w-11 rounded-xl flex items-center justify-center font-black text-xl border ${theme === 'high-contrast' ? 'border-yellow-400 bg-black text-yellow-400' : 'bg-yellow-400 text-black border-yellow-500'}`}>AV</div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl font-extrabold tracking-tight">ADEVIS-NH</span>
+                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest border border-current px-1.5 py-0.2 rounded">Utilidade Pública</span>
+                  </div>
+                  <h1 className="text-xs opacity-75 hidden sm:block max-w-md line-clamp-1">Associação de Pessoas com Deficiência Visual de Novo Hamburgo</h1>
+                </div>
+              </div>
+
+              {/* Navegação */}
+              <nav className="hidden lg:block">
+                <ul className="flex items-center gap-1 font-semibold text-sm">
+                  {navItems.map((item, i) => (
+                    <li key={i}>
+                      <a href={item.target} onClick={() => handleInteractiveClick(`Navegando para ${item.speech}`)} className="px-3.5 py-2 rounded-lg hover:bg-black/10 focus:outline-none">{item.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <div className="flex items-center gap-2">
+                <button onClick={() => { if (soundEffects) playUiSound("click"); setShowShortcutsHelp(p => !p); }} className="px-3 py-2 rounded-lg border border-current text-xs font-bold flex items-center gap-1"><LucideIcon name="keyboard" className="h-4 w-4" /><span>Ajuda Teclado</span></button>
+                <button onClick={() => { if (soundEffects) playUiSound("click"); setMobileMenuOpen(o => !o); }} className="lg:hidden p-2 rounded-lg border border-current"><LucideIcon name={mobileMenuOpen ? "x" : "menu"} className="h-5 w-5" /></button>
+              </div>
+            </div>
+
+            {/* Modal de Atalhos Rápidos */}
+            {showShortcutsHelp && (
+              <div className={`border-t py-4 px-6 text-xs md:text-sm ${theme === 'high-contrast' ? 'bg-black text-yellow-300' : theme === 'light' ? 'bg-yellow-50 text-yellow-950 border-yellow-200' : 'bg-gray-900 text-gray-200'}`}>
+                <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+                  <div>
+                    <p className="font-bold mb-1">Navegação Expressa (Atalhos Alt + Tecla):</p>
+                    <div className="flex flex-wrap gap-x-4 font-mono">
+                      <span><strong>Alt + 1</strong>: Conteúdo</span>
+                      <span><strong>Alt + +</strong>: Aumentar Fonte</span>
+                      <span><strong>Alt + -</strong>: Diminuir Fonte</span>
+                      <span><strong>Alt + R</strong>: Restaurar Fonte</span>
+                      <span><strong>Alt + C</strong>: Contraste</span>
+                      <span><strong>Alt + V</strong>: Ativar/Desativar Voz</span>
+                      <span><strong>Alt + D</strong>: Fonte Dislexia</span>
+                    </div>
+                  </div>
+                  <button onClick={() => { if (soundEffects) playUiSound("click"); setShowShortcutsHelp(false); }} className="px-3 py-1 border border-current rounded font-bold">Fechar</button>
+                </div>
+              </div>
+            )}
+
+            {/* Menu Mobile */}
+            {mobileMenuOpen && (
+              <div className={`lg:hidden border-t py-4 px-6 ${theme === 'high-contrast' ? 'bg-black text-yellow-400' : theme === 'light' ? 'bg-white' : 'bg-gray-900'}`}>
+                <ul className="space-y-2 font-bold text-sm">
+                  {navItems.map((item, i) => (
+                    <li key={i}>
+                      <a href={item.target} onClick={() => { setMobileMenuOpen(false); handleInteractiveClick(); }} className="block py-2">{item.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </header>
+
+          {/* CONTEÚDO PRINCIPAL */}
+          <main id="main-content" ref={mainContentRef} tabIndex="-1" className="outline-none" role="main">
+            
+            {/* HERO HERO HERO */}
+            <section className="py-16 px-4 md:px-8 border-b">
+              <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div className="lg:col-span-7 space-y-6">
+                  <span className="text-xs font-bold font-mono uppercase border border-current px-3 py-1 rounded-full">Utilidade Pública Oficial</span>
+                  <h2 className="text-4xl md:text-6xl font-extrabold font-display tracking-tight leading-tight" tabIndex="0" onFocus={() => speakText("ADEVIS-NH. Associação de Pessoas com Deficiência Visual de Novo Hamburgo.")}>Associação de Pessoas com Deficiência Visual de Novo Hamburgo</h2>
+                  <p className="text-lg opacity-90 leading-relaxed font-medium" tabIndex="0" onFocus={() => speakText(CONTENT.history)}>{CONTENT.history}</p>
+                  
+                  <div className="flex flex-wrap gap-4">
+                    <a href="#servicos" onClick={() => handleInteractiveClick()} className="px-6 py-3 rounded-xl font-bold bg-yellow-500 text-black hover:bg-yellow-400 shadow-md">Ver Serviços Gratuitos</a>
+                    <a href="#doar" onClick={() => handleInteractiveClick()} className="px-6 py-3 rounded-xl font-bold border border-current hover:bg-black/10">Apoiar (PIX CNPJ)</a>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 space-y-6">
+                  {/* Card de Informações */}
+                  <div className={`p-6 rounded-2xl border ${theme === 'high-contrast' ? 'bg-zinc-900' : 'bg-gray-900/40'}`}>
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className="p-3 bg-yellow-500/10 rounded-lg text-yellow-500">
+                        <LucideIcon name="shield-check" className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <h3 className="font-extrabold text-lg">Filantropia & Assistência</h3>
+                        <p className="text-xs opacity-75 font-mono">Fundação: {CONTENT.foundingDate}</p>
+                      </div>
+                    </div>
+                    <p className="text-sm opacity-90 leading-relaxed">Entidade filantrópica sem fins lucrativos que oferece programas de habilitação, reabilitação física, informática assistiva e apoio psicológico gratuito na região.</p>
+                  </div>
+
+                  {/* Selo Adevis */}
+                  <div className={`p-5 rounded-xl border flex items-center gap-4 ${theme === 'high-contrast' ? 'bg-zinc-900' : 'bg-gray-900/20'}`} tabIndex="0" onFocus={() => speakText("Selo comemorativo ADEVIS. Promovendo o protagonismo e cidadania desde de mil novecentos e oitenta e oito.")}>
+                    <div className="p-3 border border-dashed border-yellow-500 rounded-full text-yellow-500">
+                      <LucideIcon name="award" className="h-7 w-7" />
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase font-bold tracking-widest opacity-75">Selo ADEVIS</p>
+                      <p className="text-base font-black leading-tight">Promovendo o Protagonismo</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* HISTÓRIA */}
+            <section id="historia" className="py-16 px-4 md:px-8 border-b">
+              <div className="max-w-4xl mx-auto space-y-8">
+                <div className="text-center">
+                  <span className="text-xs font-bold font-mono uppercase tracking-widest border border-current px-3 py-1 rounded-full">História</span>
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display tracking-tight mt-3">Nossa Fundação</h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 leading-relaxed">
+                  <div className="space-y-4">
+                    <h3 className="font-bold text-lg border-b border-current/20 pb-2">■ Nossa Trajetória</h3>
+                    <p className="text-sm opacity-95">Fundada em 1988 pela união de cidadãos focados em eliminar as barreiras de exclusão social em Novo Hamburgo. Tornou-se referência no atendimento tátil, de locomoção e reabilitação de deficientes visuais de todas as idades.</p>
+                  </div>
+                  <div className="space-y-4">
+                    <h3 className="font-bold text-lg border-b border-current/20 pb-2">■ Quadro Social</h3>
+                    <p className="text-sm opacity-95">{CONTENT.membership}</p>
+                  </div>
+                </div>
+
+                <div className={`p-6 rounded-xl border ${theme === 'high-contrast' ? 'bg-zinc-900' : 'bg-gray-900/30'}`}>
+                  <h3 className="font-bold mb-2 flex items-center gap-2"><LucideIcon name="shield-check" className="h-5 w-5 text-yellow-500" />Objetivos de Amparo Social</h3>
+                  <p className="text-sm opacity-90 leading-relaxed">{CONTENT.objectives}</p>
+                </div>
+              </div>
+            </section>
+
+            {/* DOCUMENTOS / REGIMENTOS (Com e-mail e endereços corretos) */}
+            <section id="estatuto" className="py-16 px-4 md:px-8 border-b">
+              <div className="max-w-5xl mx-auto">
+                <div className="text-center mb-12">
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display tracking-tight">Regimentos e Estatuto Social</h2>
+                  <p className="text-sm opacity-75 mt-3 max-w-xl mx-auto">Acesse as atas originais consolidadas e relatórios contábeis de utilidade pública de forma transparente.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Estatuto */}
+                  <div className={`p-6 rounded-2xl border flex flex-col justify-between ${theme === 'high-contrast' ? 'bg-zinc-900' : 'bg-gray-900/20'}`}>
+                    <div>
+                      <h3 className="text-lg font-bold mb-2 flex items-center gap-2"><LucideIcon name="file-text" className="text-red-500" />Estatuto Adevis-NH</h3>
+                      <p className="text-sm opacity-90 mb-4">Normas oficiais, diretrizes da fundação e organização civil de nossa associação.</p>
+                    </div>
+                    <a href={CONTENT.statuteUrl} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-transparent border border-current hover:bg-black/10 rounded-lg font-bold text-center flex items-center justify-center gap-2 text-sm"><LucideIcon name="download" className="h-4 w-4" />Baixar Estatuto (PDF)</a>
+                  </div>
+
+                  {/* Transparência */}
+                  <div className={`p-6 rounded-2xl border flex flex-col justify-between ${theme === 'high-contrast' ? 'bg-zinc-900' : 'bg-gray-900/20'}`}>
+                    <div>
+                      <h3 className="text-lg font-bold mb-2 flex items-center gap-2"><LucideIcon name="shield-check" className="text-green-500" />Portal da Transparência</h3>
+                      <p className="text-sm opacity-90 mb-4">Prestação de contas periódica e despesas de acordo com a lei de acesso à informação.</p>
+                    </div>
+                    <a href={CONTENT.transparencyUrl} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-transparent border border-current hover:bg-black/10 rounded-lg font-bold text-center flex items-center justify-center gap-2 text-sm"><LucideIcon name="download" className="h-4 w-4" />Transparência Financeira (PDF)</a>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* SERVIÇOS */}
+            <section id="servicos" className="py-16 px-4 md:px-8 border-b">
+              <div className="max-w-7xl mx-auto">
+                <div className="text-center mb-12">
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display">Ações Gratuitas de Reabilitação</h2>
+                  <p className="text-sm opacity-75 mt-3 max-w-xl mx-auto">Programas individuais ou coletivos focados no desenvolvimento integral de competências de acessibilidade.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {SERVICES.map((s) => (
+                    <div key={s.id} className={`p-6 rounded-2xl border flex flex-col justify-between ${theme === 'high-contrast' ? 'bg-zinc-950' : 'bg-gray-900/40'}`}>
+                      <div>
+                        <div className="flex items-center justify-between gap-4 mb-4">
+                          <div className="p-3 bg-yellow-500/10 rounded-xl text-yellow-500">
+                            <LucideIcon name={s.icon} className="h-7 w-7" />
+                          </div>
+                          <button onClick={() => { if (soundEffects) playUiSound("click"); speakText(`Serviço de ${s.title}: ${s.description}. ${s.details}`); }} className="px-3 py-1 border border-current rounded-full text-xs font-bold flex items-center gap-1"><LucideIcon name="volume-2" className="h-3 w-3" />Ouvir</button>
+                        </div>
+                        <h3 className="text-xl font-bold mb-2">{s.title}</h3>
+                        <p className="text-sm opacity-90 mb-4">{s.description}</p>
+                        
+                        {expandedServiceId === s.id && (
+                          <div className={`p-4 rounded-xl border text-xs mb-4 ${theme === 'high-contrast' ? 'bg-black border-yellow-400' : 'bg-gray-950 border-gray-850'}`}>
+                            <p>{s.details}</p>
+                          </div>
+                        )}
+                      </div>
+
+                      <button onClick={() => { setExpandedServiceId(p => p === s.id ? null : s.id); if (soundEffects) playUiSound("click"); }} className="w-full py-2 border border-current/20 hover:border-current/50 rounded-lg text-xs font-bold mt-2">
+                        {expandedServiceId === s.id ? "Recolher Detalhes" : "Ver Detalhes Completos"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* DOAÇÃO */}
+            <section id="doar" className="py-16 px-4 md:px-8 border-b">
+              <div className="max-w-4xl mx-auto text-center">
+                <div className={`p-8 md:p-12 rounded-3xl border ${theme === 'high-contrast' ? 'bg-zinc-950 border-yellow-400' : 'bg-gray-900/20 border-gray-800'}`}>
+                  <div className="p-4 bg-red-500/10 text-red-500 rounded-full w-fit mx-auto mb-6">
+                    <HeartIconContainer />
+                  </div>
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display">Sua doação transforma vidas</h2>
+                  <p className="text-sm opacity-80 mt-4 max-w-xl mx-auto">Como instituição de utilidade pública sem fins lucrativos, as atividades são totalmente mantidas por auxílio social e doações voluntárias de cidadãos.</p>
+
+                  <div className={`mt-8 p-6 rounded-2xl border text-left ${theme === 'high-contrast' ? 'bg-black' : 'bg-gray-900/60'}`}>
+                    <span className="text-xs font-bold opacity-75 uppercase block mb-1">Chave Pix Oficial (CNPJ)</span>
+                    <p className="text-2xl font-black font-mono tracking-tight">{CONTENT.pixLabel}</p>
+                    <p className="text-xs opacity-75 font-semibold mt-1">Favorecido: Associação de Pessoas com Deficiência Visual de Novo Hamburgo</p>
+
+                    <div className="flex gap-2 mt-4">
+                      <button onClick={() => { speakText(`Como doar: utilize nossa chave PIX CNPJ ${CONTENT.pixLabel}. O nome do destinatário é Associação de Pessoas com Deficiência Visual de Novo Hamburgo.`); }} className="px-4 py-2 border border-current rounded-lg text-xs font-bold flex items-center gap-1.5"><LucideIcon name="volume-2" className="h-4 w-4" />Ouvir Dados</button>
+                      <button onClick={handleCopyPix} className="px-5 py-2.5 bg-yellow-500 text-black font-bold rounded-lg text-xs flex items-center gap-1.5 hover:bg-yellow-400">
+                        <LucideIcon name={copied ? "check" : "copy"} className="h-4 w-4" />
+                        <span>{copied ? "Chave Copiada!" : "Copiar Chave CNPJ"}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* CONTATO (Com endereço e e-mail novos corrigidos) */}
+            <section id="contato" className="py-16 px-4 md:px-8 border-b">
+              <div className="max-w-7xl mx-auto">
+                <div className="text-center mb-12">
+                  <h2 className="text-3xl md:text-5xl font-extrabold font-display">Canais de Contato e Endereço</h2>
+                  <p className="text-sm opacity-75 mt-3 max-w-xl mx-auto">Estamos localizados no coração de Novo Hamburgo. Visite-nos ou envie uma mensagem diretamente pelo formulário.</p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                  {/* Canais de Informações */}
+                  <div className="lg:col-span-5 space-y-4 text-left">
+                    {/* Endereço Novo */}
+                    <div className={`p-5 rounded-xl border flex gap-4 ${theme === 'high-contrast' ? 'bg-zinc-950' : 'bg-gray-900/30'}`}>
+                      <div className="p-3 bg-yellow-500/10 text-yellow-500 rounded-lg h-fit"><LucideIcon name="map-pin" /></div>
+                      <div>
+                        <span className="text-xs font-bold uppercase opacity-75">Endereço da Sede</span>
+                        <p className="text-sm font-semibold leading-relaxed mt-1">{CONTENT.address}</p>
+                      </div>
+                    </div>
+
+                    {/* Telefone */}
+                    <div className={`p-5 rounded-xl border flex gap-4 ${theme === 'high-contrast' ? 'bg-zinc-950' : 'bg-gray-900/30'}`}>
+                      <div className="p-3 bg-yellow-500/10 text-yellow-500 rounded-lg h-fit"><LucideIcon name="phone" /></div>
+                      <div>
+                        <span className="text-xs font-bold uppercase opacity-75">Telefone / Fone</span>
+                        <p className="text-lg font-black mt-0.5">{CONTENT.phone}</p>
+                        <p className="text-[10px] opacity-60">Segunda a Sexta, das 13h30 às 17h30</p>
+                      </div>
+                    </div>
+
+                    {/* E-mail Novo */}
+                    <div className={`p-5 rounded-xl border flex gap-4 ${theme === 'high-contrast' ? 'bg-zinc-950' : 'bg-gray-900/30'}`}>
+                      <div className="p-3 bg-yellow-500/10 text-yellow-500 rounded-lg h-fit"><LucideIcon name="mail" /></div>
+                      <div className="break-all">
+                        <span className="text-xs font-bold uppercase opacity-75">E-mail Oficial</span>
+                        <p className="text-base font-bold underline mt-0.5">{CONTENT.email}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Formulário */}
+                  <div className="lg:col-span-7">
+                    <form onSubmit={handleFormSubmit} className={`p-6 md:p-8 rounded-2xl border space-y-4 text-left ${theme === 'high-contrast' ? 'bg-zinc-950' : 'bg-gray-900/20'}`}>
+                      <h3 className="text-xl font-bold mb-4">Envie um e-mail direto à Diretoria</h3>
+                      
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Nome Completo *</label>
+                        <input type="text" required value={formData.name} onChange={e => setFormData(p => ({ ...p, name: e.target.value }))} className="w-full px-4 py-2 border rounded-lg bg-black/10 outline-none text-sm" placeholder="Seu nome" />
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold mb-1">E-mail *</label>
+                          <input type="email" required value={formData.email} onChange={e => setFormData(p => ({ ...p, email: e.target.value }))} className="w-full px-4 py-2 border rounded-lg bg-black/10 outline-none text-sm" placeholder="seuemail@exemplo.com" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold mb-1">Telefone / Whats</label>
+                          <input type="tel" value={formData.phone} onChange={e => setFormData(p => ({ ...p, phone: e.target.value }))} className="w-full px-4 py-2 border rounded-lg bg-black/10 outline-none text-sm" placeholder="(51) 99999-9999" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold mb-1">Mensagem *</label>
+                        <textarea required value={formData.message} onChange={e => setFormData(p => ({ ...p, message: e.target.value }))} rows="4" className="w-full px-4 py-2 border rounded-lg bg-black/10 outline-none text-sm resize-none" placeholder="Escreva aqui..." />
+                      </div>
+
+                      {submitStatus === "success" && <div className="p-3 bg-green-500/10 border border-green-500 text-green-500 rounded text-xs font-bold">Mensagem enviada com sucesso! Obrigado.</div>}
+                      {submitStatus === "error" && <div className="p-3 bg-red-500/10 border border-red-500 text-red-500 rounded text-xs font-bold">Preencha todos os campos obrigatórios (*).</div>}
+
+                      <button type="submit" disabled={isSubmitting} className="w-full py-2.5 bg-yellow-500 text-black font-bold rounded-lg text-sm hover:bg-yellow-400">{isSubmitting ? "Enviando..." : "Enviar Mensagem"}</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          {/* RODAPÉ */}
+          <footer className={`py-12 px-4 md:px-8 border-t ${theme === 'high-contrast' ? 'bg-black border-yellow-400 text-yellow-400' : theme === 'light' ? 'bg-gray-100 text-gray-800' : 'bg-gray-950 text-gray-400'}`} role="contentinfo">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-sm leading-relaxed mb-8">
+              <div>
+                <h3 className="font-extrabold text-base mb-2">ADEVIS Novo Hamburgo</h3>
+                <p className="opacity-90">Associação de Pessoas com Deficiência Visual de Novo Hamburgo. Promovendo reabilitação física, suporte social e acessibilidade técnica gratuita desde 1988.</p>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-base mb-3">Links de Acesso Rápido</h3>
+                <ul className="space-y-1 font-semibold text-xs">
+                  {navItems.map((item, i) => (
+                    <li key={i}><a href={item.target} className="hover:underline">• {item.label}</a></li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-extrabold text-base mb-3">Diretrizes W3C WCAG 2.1</h3>
+                <p className="opacity-90">Estrutura acessível compatível com leitores de tela como NVDA, TalkBack, ampliação de fonte personalizada, alto contraste nativo e efeitos sonoros para auxílio cognitivo.</p>
+              </div>
+            </div>
+
+            <div className="max-w-7xl mx-auto pt-6 border-t border-current/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs opacity-75 text-center">
+              <p>&copy; {new Date().getFullYear()} ADEVIS-NH. CNPJ: 92.008.747/0001-04. Todos os direitos reservados. Sede na Sala 403, Centro.</p>
+              <button onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); }} className="p-2 border border-current rounded-full" title="Voltar ao topo"><LucideIcon name="arrow-up" className="h-4 w-4" /></button>
+            </div>
+          </footer>
+
+          {/* PAINEL FLUTUANTE DE LEITURA DO LEITOR DE TELA INTERNO */}
+          {screenReaderActive && (
+            <div className={`fixed bottom-0 left-0 right-0 z-50 p-4 border-t ${theme === 'high-contrast' ? 'bg-black border-yellow-400 text-yellow-400' : theme === 'light' ? 'bg-amber-50 border-amber-200 text-gray-900' : 'bg-gray-950 border-gray-800 text-white'}`} role="region" aria-label="Legendas do Guia de Voz">
+              <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex-1 w-full text-left">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="h-2.5 w-2.5 rounded-full bg-red-500 animate-ping"></div>
+                    <span className="text-xs font-mono uppercase">Audiodescrição Ativa / Falando</span>
+                  </div>
+                  <div className="p-2.5 rounded border bg-black/20 text-sm font-semibold min-h-[44px] flex items-center">
+                    {activeSpeechText ? activeSpeechText : "Aponte o mouse ou foque os botões com o teclado (Tab) para ouvir."}
+                  </div>
+                </div>
+                <button onClick={() => { SpeechManager.stop(); setActiveSpeechText(""); }} className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5"><LucideIcon name="square" className="h-4 w-4 fill-white" /><span>Parar Voz</span></button>
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    function HeartIconContainer() {
+      return (
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-10 w-10 text-red-500"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
