@@ -115,7 +115,10 @@
       phone: "(51) 3582-8186",
       email: "admadevisnh@gmail.com",
       statuteUrl: "https://adevis-nh.org.br/arquivos/estatuto-adevis-nh.pdf",
-      transparencyUrl: "https://adevis-nh.org.br/arquivos/transparencia-adevis-nh.pdf"
+      transparencyUrl: "https://adevis-nh.org.br/arquivos/transparencia-adevis-nh.pdf",
+      termoFomento976681Url: "http://adevis-nh.org.br/arquivos/termo-de-fomento-976681-min-dir-hum.pdf",
+      termoFomento994113Url: "https://adevis-nh.org.br/arquivos/termo-de-fomento-994113-2026-min-dir-humans.pdf",
+      termoFomento994521Url: "https://adevis-nh.org.br/arquivos/termo-de-fomento-994521-2026-min-cul.pdf"
     };
 
     const SERVICES = [
@@ -648,16 +651,35 @@
                       <h3 className="text-lg font-bold mb-2 flex items-center gap-2"><LucideIcon name="file-text" className="text-red-500" />Estatuto Adevis-NH</h3>
                       <p className="text-sm opacity-90 mb-4">Normas oficiais, diretrizes da fundação e organização civil de nossa associação.</p>
                     </div>
-                    <a href={CONTENT.statuteUrl} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-transparent border border-current hover:bg-black/10 rounded-lg font-bold text-center flex items-center justify-center gap-2 text-sm"><LucideIcon name="download" className="h-4 w-4" />Baixar Estatuto (PDF)</a>
+                    <div className="mt-auto">
+                      <a href={CONTENT.statuteUrl} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-transparent border border-current hover:bg-black/10 rounded-lg font-bold text-center flex items-center justify-center gap-2 text-sm"><LucideIcon name="download" className="h-4 w-4 shrink-0" />Baixar Estatuto (PDF)</a>
+                    </div>
                   </div>
 
                   {/* Transparência */}
                   <div className={`p-6 rounded-2xl border flex flex-col justify-between ${theme === 'high-contrast' ? 'bg-zinc-900' : 'bg-gray-900/20'}`}>
                     <div>
                       <h3 className="text-lg font-bold mb-2 flex items-center gap-2"><LucideIcon name="shield-check" className="text-green-500" />Portal da Transparência</h3>
-                      <p className="text-sm opacity-90 mb-4">Prestação de contas periódica e despesas de acordo com a lei de acesso à informação.</p>
+                      <p className="text-sm opacity-90 mb-4">Prestação de contas periódica, termos de fomento e despesas de acordo com a lei de acesso à informação.</p>
                     </div>
-                    <a href={CONTENT.transparencyUrl} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-transparent border border-current hover:bg-black/10 rounded-lg font-bold text-center flex items-center justify-center gap-2 text-sm"><LucideIcon name="download" className="h-4 w-4" />Transparência Financeira (PDF)</a>
+                    <div className="space-y-2 mt-auto">
+                      <a href={CONTENT.transparencyUrl} target="_blank" rel="noopener noreferrer" className="w-full py-2.5 px-3 bg-transparent border border-current hover:bg-black/10 rounded-lg font-bold text-center flex items-center justify-center gap-2 text-sm">
+                        <LucideIcon name="download" className="h-4 w-4 shrink-0" />
+                        <span>Transparência Financeira (PDF)</span>
+                      </a>
+                      <a href={CONTENT.termoFomento976681Url} target="_blank" rel="noopener noreferrer" className="w-full py-2 px-3 bg-transparent border border-current hover:bg-black/10 rounded-lg font-semibold text-center flex items-center justify-center gap-2 text-xs md:text-sm">
+                        <LucideIcon name="download" className="h-4 w-4 shrink-0" />
+                        <span>Termo de Fomento 976681 - Min. Direitos Humanos (PDF)</span>
+                      </a>
+                      <a href={CONTENT.termoFomento994113Url} target="_blank" rel="noopener noreferrer" className="w-full py-2 px-3 bg-transparent border border-current hover:bg-black/10 rounded-lg font-semibold text-center flex items-center justify-center gap-2 text-xs md:text-sm">
+                        <LucideIcon name="download" className="h-4 w-4 shrink-0" />
+                        <span>Termo de Fomento 994113/2026 - Min. Direitos Humanos (PDF)</span>
+                      </a>
+                      <a href={CONTENT.termoFomento994521Url} target="_blank" rel="noopener noreferrer" className="w-full py-2 px-3 bg-transparent border border-current hover:bg-black/10 rounded-lg font-semibold text-center flex items-center justify-center gap-2 text-xs md:text-sm">
+                        <LucideIcon name="download" className="h-4 w-4 shrink-0" />
+                        <span>Termo de Fomento 994521/2026 - Min. Cultura (PDF)</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
